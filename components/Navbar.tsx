@@ -7,16 +7,18 @@ type Props = {
   query: string;
   change: (value: string) => void;
   matches: string[];
+  choose: (name: string) => void;
 };
 
-export default function Navbar({hi, toggle, query, change, matches}: Props) {
+export default function Navbar({hi, toggle, query, change, matches, choose}: Props) {
   const [show, setShow] = useState(false);
   const [index, setIndex] = useState(0);
   const login = useRef<HTMLDialogElement>(null);
   const expanded = show && !!query.trim();
   const placeholder = hi ? "सेवा खोजें" : "Search for a service";
   function select(name: string) {
-    change(name);
+    change("");
+    choose(name);
     setShow(false);
     setIndex(0);
   }

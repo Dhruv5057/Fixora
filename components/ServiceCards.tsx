@@ -1,10 +1,7 @@
 
 import { ArrowUpRight, Sparkles } from "lucide-react";
 
-export const services = [
-  "Cleaning", "AC Repair", "Plumbing", "Electrician",
-  "Painting", "Carpentry", "Appliance Repair", "Pest Control",
-] as const;
+import { services } from "@/lib/request";
 
 type Props = {
   hi: boolean; labels: readonly string[]; indices: number[];
