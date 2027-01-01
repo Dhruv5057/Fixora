@@ -17,7 +17,7 @@ export default function Navbar() {
         </div>
 
         {/* Search Bar */}
-        <div className="flex items-center gap-3 border border-gray-300 rounded-xl px-4 py-3 bg-gray-50 w-full md:flex-1 max-w-xl order-last md:order-none focus-within:border-purple-500">
+        <div className="flex items-center gap-3 border border-gray-300 rounded-xl px-4 py-3 bg-gray-50 w-full md:flex-1 max-w-xl order-last md:order-0 focus-within:border-purple-500">
 
           <Search size={22} className="text-gray-500" />
 
