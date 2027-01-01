@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { X } from "lucide-react";
+import { CheckCircle2, X } from "lucide-react";
 import { requestSchema, services, todayInIndia, type Service, type RequestDetails } from "@/lib/request";
 
 type Props = {
@@ -11,10 +11,57 @@ type Props = {
   dismiss: () => void;
 };
 
+async function postRequest(data: RequestDetails) {
+  const response = await fetch("/api/requests", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+    signal: AbortSignal.timeout(30000)
+  });
+  if (response.status === 400) return { kind: "invalid" } as const;
+  if (!response.ok) return { kind: "failed" } as const;
+  const result = await response.json();
+  if (result?.success !== true || typeof result.requestId !== "string" || !result.requestId.trim()) {
+    throw new Error("Missing confirmation");
+  }
+  return { kind: "saved", id: result.requestId as string } as const;
+}
+
 export default function RequestForm({ initial, hi, labels, dismiss }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [review, setReview] = useState<RequestDetails | null>(null);
   const t = (en: string, hindi: string) => hi ? hindi : en;
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [requestId, setRequestId] = useState("");
+  const pending = useRef(false);
+
+  async function submitRequest() {
+    if (!review || pending.current || requestId) return;
+    pending.current = true;
+    setBusy(true);
+    setMessage("");
+    try {
+      const result = await postRequest(review);
+      if (result.kind === "saved") {
+        setRequestId(result.id);
+        dialog.current?.scrollTo(0, 0);
+      } else if (result.kind === "invalid") {
+        setMessage(t("Edit your details and check the date and phone number.",
+          "जानकारी बदलें और तारीख व फ़ोन नंबर जाँचें।"));
+      } else {
+        setMessage(t("We couldn't save your request. Please try again later.",
+          "अनुरोध सेव नहीं हुआ। थोड़ी देर बाद फिर कोशिश करें।"));
+      }
+    } catch {
+      setMessage(t("We couldn't confirm your request. Please check before submitting again to avoid a duplicate.",
+        "अनुरोध की पुष्टि नहीं हो सकी। दोबारा भेजने से पहले जाँच लें।"));
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
+  }
+
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<RequestDetails>({
     resolver: zodResolver(requestSchema(hi)),
     defaultValues: { service: initial, language: hi ? "Hindi" : "English" }
@@ -42,13 +89,13 @@ export default function RequestForm({ initial, hi, labels, dismiss }: Props) {
   }
 
   return (
-    <dialog ref={dialog} aria-labelledby="request-title" onCancel={dismiss}
+    <dialog ref={dialog} aria-labelledby="request-title" onCancel={e => { e.preventDefault(); if (!pending.current) dismiss(); }}
       className="m-auto max-h-[92dvh] w-[min(460px,94vw)] overflow-auto rounded-3xl bg-white p-6 text-[#211e30] shadow-xl backdrop:bg-black/45 backdrop:backdrop-blur-sm">
       <div className="mb-5 flex items-center justify-between">
         <h2 id="request-title" className="text-2xl font-bold">
-          {review ? t("Review request", "अनुरोध जाँचें") : t("Request a service", "सेवा का अनुरोध करें")}
+          {requestId ? t("Request received", "अनुरोध दर्ज हो गया") : review ? t("Review request", "अनुरोध जाँचें") : t("Request a service", "सेवा का अनुरोध करें")}
         </h2>
-        <button type="button" className="cursor-pointer" aria-label={t("Close","बंद करें")} onClick={dismiss}><X /></button>
+        <button type="button" disabled={busy} className="cursor-pointer" aria-label={t("Close","बंद करें")} onClick={dismiss}><X /></button>
       </div>
       <form hidden={!!review} noValidate onSubmit={handleSubmit(data => setReview(data))}>
         <div className="grid gap-3 text-sm font-medium">
@@ -72,17 +119,28 @@ export default function RequestForm({ initial, hi, labels, dismiss }: Props) {
         </div>
         <button type="submit" disabled={isSubmitting} className={primary}>{t("Review request", "अनुरोध जाँचें")}</button>
       </form>
-      {review && <>
+      {requestId && <div role="status" className="text-center">
+        <CheckCircle2 size={50} className="mx-auto text-emerald-600" aria-hidden="true" />
+        <p className="mt-4">{t("Your request was saved. Keep this request ID for reference.",
+          "आपका अनुरोध सेव हो गया है। यह अनुरोध आईडी संभाल कर रखें।")}</p>
+        <code className="mt-4 block select-all break-all rounded-xl bg-violet-50 p-3 text-violet-900">{requestId}</code>
+        <button type="button" className={primary} onClick={dismiss}>{t("Done","ठीक है")}</button>
+      </div>}
+      {review && !requestId && <>
         <dl className="space-y-3">
           {(Object.keys(fields) as Array<keyof RequestDetails>).map(key =>
             <div key={key}><dt className="text-sm text-gray-500">{fields[key]}</dt>
             <dd className="break-words font-medium">{key==="service" ? labels[services.indexOf(review.service)] :
               key==="language" && review.language==="Hindi" ? "हिंदी" : review[key] || "—"}</dd></div>)}
         </dl>
-        <p role="status" className="mt-4 rounded-xl bg-violet-50 p-3 text-sm text-violet-900">
-          {t("Preview only. This request has not been submitted or saved.", "यह सिर्फ़ प्रीव्यू है। अनुरोध भेजा या सेव नहीं हुआ है।")}
-        </p>
-        <button className={primary} onClick={() => setReview(null)}>{t("Edit details","जानकारी बदलें")}</button>
+        {message && <p role="alert" className="mt-3 text-sm text-red-700">{message}</p>}
+        <button type="button" disabled={busy} className={primary} onClick={submitRequest}>
+          {busy ? t("Submitting…","भेज रहे हैं…") : t("Submit request","अनुरोध भेजें")}
+        </button>
+        <button type="button" disabled={busy} className="mt-2 w-full cursor-pointer py-2 text-violet-700"
+          onClick={() => {setMessage(""); setReview(null);}}>
+          {t("Edit details","जानकारी बदलें")}
+        </button>
       </>}
     </dialog>
   );
