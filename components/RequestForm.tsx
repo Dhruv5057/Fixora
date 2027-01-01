@@ -130,7 +130,7 @@ export default function RequestForm({ initial, hi, labels, dismiss }: Props) {
         <dl className="space-y-3">
           {(Object.keys(fields) as Array<keyof RequestDetails>).map(key =>
             <div key={key}><dt className="text-sm text-gray-500">{fields[key]}</dt>
-            <dd className="break-words font-medium">{key==="service" ? labels[services.indexOf(review.service)] :
+            <dd className="wrap-break-words font-medium">{key==="service" ? labels[services.indexOf(review.service)] :
               key==="language" && review.language==="Hindi" ? "हिंदी" : review[key] || "—"}</dd></div>)}
         </dl>
         {message && <p role="alert" className="mt-3 text-sm text-red-700">{message}</p>}
