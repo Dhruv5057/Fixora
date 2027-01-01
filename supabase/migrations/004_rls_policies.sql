@@ -132,3 +132,16 @@ USING (
         AND is_active = TRUE
     )
 );
+
+CREATE POLICY "Active staff can read requests"
+ON public.requests
+FOR SELECT
+TO authenticated
+USING (
+    EXISTS (
+        SELECT 1
+        FROM public.staff
+        WHERE id = (SELECT auth.uid())
+        AND is_active = TRUE
+    )
+);

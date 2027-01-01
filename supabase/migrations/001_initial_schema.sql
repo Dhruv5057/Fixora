@@ -1,4 +1,4 @@
-CREATE TABLE public.requests (
+CREATE TABLE IF NOT EXISTS public.requests (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
     name VARCHAR(100) NOT NULL,
@@ -39,7 +39,7 @@ CREATE TABLE public.requests (
 
 ALTER TABLE public.requests ENABLE ROW LEVEL SECURITY;
 
-CREATE TABLE public.providers (
+CREATE TABLE IF NOT EXISTS public.providers (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
     name VARCHAR(100) NOT NULL,
@@ -70,7 +70,7 @@ CREATE TABLE public.providers (
 
 ALTER TABLE public.providers ENABLE ROW LEVEL SECURITY;
 
-CREATE TABLE public.staff (
+CREATE TABLE IF NOT EXISTS public.staff (
     id UUID PRIMARY KEY
     REFERENCES auth.users(id)
     ON DELETE RESTRICT,
@@ -84,7 +84,7 @@ CREATE TABLE public.staff (
 
 ALTER TABLE public.staff ENABLE ROW LEVEL SECURITY;
 
-CREATE TABLE public.assignments (
+CREATE TABLE IF NOT EXISTS public.assignments (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
     request_id UUID NOT NULL
@@ -111,7 +111,7 @@ CREATE TABLE public.assignments (
 
 ALTER TABLE public.assignments ENABLE ROW LEVEL SECURITY;
 
-CREATE TABLE public.status_events (
+CREATE TABLE IF NOT EXISTS public.status_events (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
     request_id UUID NOT NULL
@@ -147,27 +147,27 @@ CREATE TABLE public.status_events (
 
 ALTER TABLE public.status_events ENABLE ROW LEVEL SECURITY;
 
-CREATE INDEX idx_requests_status
+CREATE INDEX IF NOT EXISTS idx_requests_status
 ON public.requests(status);
 
-CREATE INDEX idx_requests_service_type
+CREATE INDEX IF NOT EXISTS idx_requests_service_type
 ON public.requests(service_type);
 
-CREATE INDEX idx_requests_city_area
+CREATE INDEX IF NOT EXISTS idx_requests_city_area
 ON public.requests(city_area);
 
-CREATE INDEX idx_requests_created_at
+CREATE INDEX IF NOT EXISTS idx_requests_created_at
 ON public.requests(created_at DESC);
 
-CREATE INDEX idx_status_events_request_id
+CREATE INDEX IF NOT EXISTS idx_status_events_request_id
 ON public.status_events(request_id, changed_at);
 
-CREATE INDEX idx_assignments_request_id
+CREATE INDEX IF NOT EXISTS idx_assignments_request_id
 ON public.assignments(request_id);
 
-CREATE INDEX idx_assignments_provider_id
+CREATE INDEX IF NOT EXISTS idx_assignments_provider_id
 ON public.assignments(provider_id);
 
-CREATE UNIQUE INDEX idx_initial_status_event
+CREATE UNIQUE INDEX IF NOT EXISTS idx_initial_status_event
 ON public.status_events(request_id)
 WHERE old_status IS NULL;
