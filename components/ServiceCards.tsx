@@ -15,7 +15,7 @@ export default function ServiceCards({ onSelect }: Props) {
   return (
     <section
       aria-labelledby="services-title"
-      className="mx-auto w-[90%] max-w-[1080px] py-12 text-center md:py-16"
+      className="mx-auto w-[90%] max-w-270 py-12 text-center md:py-16"
     >
       <h1
         id="services-title"

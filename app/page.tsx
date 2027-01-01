@@ -1,3 +1,4 @@
+import Support from "@/components/Support";
 import Navbar from "@/components/Navbar";
 import ServiceCards from "@/components/ServiceCards";
 
@@ -14,6 +15,7 @@ export default function Home() {
       >
         <ServiceCards />
       </main>
+      <Support />
     </div>
   );
 }
