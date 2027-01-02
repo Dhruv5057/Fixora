@@ -106,3 +106,9 @@ AFTER UPDATE OF status ON public.requests
 FOR EACH ROW
 WHEN (OLD.status IS DISTINCT FROM NEW.status)
 EXECUTE FUNCTION public.log_status_change();
+
+
+CREATE TRIGGER trigger_log_new_request
+AFTER INSERT ON public.requests
+FOR EACH ROW
+EXECUTE FUNCTION public.log_new_request();
