@@ -210,7 +210,7 @@ export default function Console({ name }: { name: string }) {
                     key={t.id}
                     onClick={() => open(t.id)}
                   >
-                    <span className="break-words">
+                    <span className="wrap-break-words">
                       <b>{t.name}</b>
                       <br />
                       <span className="muted">{t.phone}</span>
@@ -218,7 +218,7 @@ export default function Console({ name }: { name: string }) {
                     <span>
                       {t.service_type}
                       <br />
-                      <span className="muted break-words">{t.city_area}</span>
+                      <span className="muted wrap-break-words">{t.city_area}</span>
                     </span>
                     <span className="muted">{time(t.created_at)}</span>
                     <span>
