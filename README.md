@@ -2,6 +2,11 @@
 
 Customers submit home-service requests without signing in. Active staff search and filter requests, assign providers and review the activity history.
 
+# Live Deployment & Demo
+
+- **Live Application:** [Fixora](https://fixora-sigma-navy.vercel.app)
+- **Demo Video:** [Watch the walkthrough](https://drive.google.com/file/d/14blP8BxdUN8DQuRIA2KAdv7CAbBToDdw/view?usp=drive_link)
+
 ## Local setup
 
 Use Node.js 22.18 or newer in the Node 22 line, npm and a fresh Supabase project. Run these commands from the repository root.
