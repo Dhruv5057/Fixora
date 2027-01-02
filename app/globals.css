@@ -5,3 +5,55 @@ body {
   color: #211e30;
   font-family: Arial, Helvetica, sans-serif;
 }
+
+button:enabled,
+select {
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.55;
+}
+
+.ops {
+  background: #f7f6fc;
+  min-height: 100dvh;
+}
+.ops input,
+.ops select {
+  background: white;
+  border: 1px solid #dcd9e7;
+  border-radius: 10px;
+  padding: 11px;
+  width: 100%;
+  min-width: 0;
+}
+.action {
+  background: #6540dd;
+  color: white;
+  padding: 11px 18px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.action:enabled:hover {
+  background: #4f2bc1;
+}
+.panel {
+  background: white;
+  border: 1px solid #e6e3ee;
+  border-radius: 18px;
+  padding: clamp(16px, 3vw, 28px);
+}
+.ops dt,
+.muted {
+  color: #696379;
+  font-size: 14px;
+}
+.ops dd {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.ops h2 {
+  font-weight: bold;
+  font-size: 20px;
+  margin-bottom: 16px;
+}
